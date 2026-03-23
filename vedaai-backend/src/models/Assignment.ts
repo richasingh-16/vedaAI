@@ -102,8 +102,8 @@ const AssignmentSchema = new Schema<IAssignment>(
     timestamps: true,
     toJSON: {
       virtuals: true,
-      transform: (_doc, ret) => {
-        ret.id = ret._id.toString();
+      transform: (_doc, ret: { id?: string; _id?: any; __v?: number; [key: string]: any }) => {
+        if (ret._id) ret.id = ret._id.toString();
         delete ret.__v;
         return ret;
       },
