@@ -2,21 +2,13 @@ import Redis from "ioredis";
 
 let redisClient: Redis | null = null;
 
-const isTLS = process.env.NODE_ENV === "production";
-
-const getRedisPort = () => {
-  const port = parseInt(process.env.REDIS_PORT || "6379");
-  return isNaN(port) ? 6379 : port;
-};
+const REDIS_URL = process.env.REDIS_URL || "redis://localhost:6379";
 
 export function getRedisClient(): Redis {
   if (redisClient) return redisClient;
 
-  redisClient = new Redis({
-    host: process.env.REDIS_HOST || "localhost",
-    port: getRedisPort(),
-    password: process.env.REDIS_PASSWORD,
-    tls: isTLS ? {} : undefined,
+  redisClient = new Redis(REDIS_URL, {
+    tls: REDIS_URL.startsWith("rediss://") ? {} : undefined,
     maxRetriesPerRequest: null, // Required for BullMQ
     lazyConnect: true,
   });
@@ -29,11 +21,8 @@ export function getRedisClient(): Redis {
 
 // Separate connection factory for BullMQ (needs its own connection)
 export function createRedisConnection(): Redis {
-  return new Redis({
-    host: process.env.REDIS_HOST || "localhost",
-    port: getRedisPort(),
-    password: process.env.REDIS_PASSWORD,
-    tls: isTLS ? {} : undefined,
+  return new Redis(REDIS_URL, {
+    tls: REDIS_URL.startsWith("rediss://") ? {} : undefined,
     maxRetriesPerRequest: null,
   });
 }
