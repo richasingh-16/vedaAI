@@ -2,6 +2,8 @@
 
 A full-stack web application that lets teachers create assignments and automatically generate structured question papers using AI. Fill a form, click generate, and get a fully formatted exam paper with sections, difficulty-tagged questions, and an answer key — in seconds.
 
+**🚀 Live App: [https://veda-ai-opal.vercel.app/assignments](https://veda-ai-opal.vercel.app/assignments)**
+
 ---
 
 ## Table of Contents
@@ -58,6 +60,10 @@ The output is a properly formatted exam paper with:
 
 ## Architecture
 
+![VedaAI Architecture](./assets/architecture.png)
+
+### Data Flow Overview
+
 ```
 Teacher fills form
         │
@@ -91,7 +97,6 @@ Express API (Zod validation)
                           ▼
                    Paper renders on screen
 ```
-
 ---
 
 ## Project Structure
@@ -454,6 +459,62 @@ export default {
 
 ---
 
+## Deployment (Production) — Render
+
+To deploy this project to the cloud (e.g., Render or Railway), follow these structured steps:
+
+### 1. Backend Deployment (Render Web Service)
+1. Create a new **Web Service** on Render.
+2. Connect your GitHub repository.
+3. **Build Command**: `npm install && npm run build`
+4. **Start Command**: `npm run start:all` (This runs both the API and the Worker on one instance).
+5. **Environment Variables**: Add your `MONGODB_URI`, `REDIS_URL`, `GEMINI_API_KEY`, and `GROQ_API_KEY`.
+6. Set `NODE_ENV` to `production`.
+
+### 2. Frontend Deployment (Vercel / Render)
+1. Create a new project and connect the `vedaai` folder.
+2. **Environment Variables**: 
+   - `NEXT_PUBLIC_API_URL`: Your live backend URL (e.g., `https://your-app.onrender.com`)
+   - `NEXT_PUBLIC_WS_URL`: Your live backend WebSocket URL (e.g., `wss://your-app.onrender.com/ws`)
+
+---
+
+## Production Architecture (Scalability)
+
+When running in production (especially on Render), we use a **Multi-Process Architecture**:
+
+1. **`concurrently`**: We use this to run the Express API and the BullMQ Worker in the same container.
+2. **Redis Pub/Sub**: Since the Worker and API are separate processes, they use Redis as a "megaphone" to talk to each other. When a paper is finished by the worker, it tells Redis, which then tells the WebSocket server to update your browser.
+3. **Trust Proxy**: The backend is configured to `trust proxy`, allowing it to correctly read user IPs behind Render's load balancer for rate limiting.
+
+---
+
+## Environment Variables (Production)
+
+| Variable | Description | Value |
+|---|---|---|
+| `PORT` | Auto-set by Render | `8080` (usually) |
+| `MONGODB_URI` | Production MongoDB | `mongodb+srv://...` |
+| `REDIS_URL` | Production Redis (TLS) | `rediss://...` (from Upstash) |
+| `GEMINI_API_KEY` | Gemini Key | `AIza...` |
+| `GROQ_API_KEY` | Groq Key | `gsk_...` |
+| `NODE_ENV` | Mode | `production` |
+
+---
+
+## Troubleshooting (Production)
+
+**`Stuck at 95% (Formatting your paper...)`**
+- This means your **Worker** process isn't running. Check your Render logs. If you see `[0]` but no `[1]`, make sure your Start Command is `npm run start:all`.
+
+**`WebSocket connection failed (wss://...)`**
+- Ensure your `NEXT_PUBLIC_WS_URL` starts with `wss://` (secure) instead of `ws://` on your production frontend.
+
+**`Rate Limiter Error (X-Forwarded-For)`**
+- This is already fixed in the latest `src/index.ts` using `app.set("trust proxy", 1)`.
+
+---
+
 ## How the AI generation works
 
 1. The worker builds a structured prompt from the assignment data
@@ -464,4 +525,5 @@ export default {
 
 ---
 
-Built with Next.js, Express, BullMQ, MongoDB, Redis, Gemini, and Groq.
+Built with Next.js, Express, BullMQ, MongoDB, Redis, Gemini, and Groq. 🚀
+Modified by Antigravity AI — March 2026.
