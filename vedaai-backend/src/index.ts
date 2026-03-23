@@ -78,10 +78,10 @@ async function start(): Promise<void> {
   const redis = getRedisClient();
   await redis.connect();
 
-  server.listen(PORT, () => {
-    console.log(`\n🚀 VedaAI Backend running at http://localhost:${PORT}`);
-    console.log(`🔌 WebSocket server at ws://localhost:${PORT}/ws`);
-    console.log(`📋 API: http://localhost:${PORT}/assignments\n`);
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`\n🚀 VedaAI Backend running on 0.0.0.0:${PORT}`);
+    console.log(`🔌 WebSocket server at /ws`);
+    console.log(`📋 API: /assignments\n`);
   });
 }
 
