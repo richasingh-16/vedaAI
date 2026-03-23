@@ -4,12 +4,17 @@ let redisClient: Redis | null = null;
 
 const isTLS = process.env.NODE_ENV === "production";
 
+const getRedisPort = () => {
+  const port = parseInt(process.env.REDIS_PORT || "6379");
+  return isNaN(port) ? 6379 : port;
+};
+
 export function getRedisClient(): Redis {
   if (redisClient) return redisClient;
 
   redisClient = new Redis({
     host: process.env.REDIS_HOST || "localhost",
-    port: parseInt(process.env.REDIS_PORT || "6379"),
+    port: getRedisPort(),
     password: process.env.REDIS_PASSWORD,
     tls: isTLS ? {} : undefined,
     maxRetriesPerRequest: null, // Required for BullMQ
@@ -26,7 +31,7 @@ export function getRedisClient(): Redis {
 export function createRedisConnection(): Redis {
   return new Redis({
     host: process.env.REDIS_HOST || "localhost",
-    port: parseInt(process.env.REDIS_PORT || "6379"),
+    port: getRedisPort(),
     password: process.env.REDIS_PASSWORD,
     tls: isTLS ? {} : undefined,
     maxRetriesPerRequest: null,
