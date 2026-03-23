@@ -20,6 +20,7 @@ export default function AssignmentsPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
+          console.log("Fetched assignments:", data.data);
           setAssignments(data.data);
         }
         setLoading(false);
