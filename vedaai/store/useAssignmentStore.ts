@@ -52,7 +52,7 @@ interface AssignmentStore {
 let questionTypeCounter = 100;
 
 export const useAssignmentStore = create<AssignmentStore>((set, get) => ({
-  assignments: mockAssignments,
+  assignments: [],
   formData: { ...DEFAULT_FORM, questionTypes: DEFAULT_QUESTION_TYPES.map((qt) => ({ ...qt })) },
   formStep: 1,
   generationStatus: "idle",

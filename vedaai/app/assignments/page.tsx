@@ -15,9 +15,12 @@ export default function AssignmentsPage() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetchAssignments()
+    fetch("https://vedaai-backend-zrku.onrender.com/assignments")
+      .then((res) => res.json())
       .then((data) => {
-        setAssignments(data);
+        if (data.success) {
+          setAssignments(data.data);
+        }
         setLoading(false);
       })
       .catch((err) => {

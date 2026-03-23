@@ -4,7 +4,7 @@ import { useEffect, useRef, useCallback } from "react";
 import { useAssignmentStore } from "@/store/useAssignmentStore";
 import { AssignmentResult } from "@/types";
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:4000/ws";
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL || "wss://vedaai-backend-zrku.onrender.com/ws";
 
 interface WsEvent {
     type: "assignment:queued" | "assignment:processing" | "assignment:completed" | "assignment:failed";
