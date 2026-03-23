@@ -11,7 +11,7 @@ import { setupWebSocket } from "./socket/wsHandler";
 import assignmentRoutes from "./routes/assignments";
 
 const app = express();
-const PORT = parseInt(process.env.PORT || "4000");
+const PORT = parseInt(process.env.PORT || "8080");
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
 // ── Rate Limiter ──────────────────────────────────────────────────────────────
@@ -72,17 +72,27 @@ setupWebSocket(wss);
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 async function start(): Promise<void> {
-  await connectDB();
+  try {
+    await connectDB();
+    console.log("✅ DB connected");
 
-  // Test Redis connection
-  const redis = getRedisClient();
-  await redis.connect();
+    const redis = getRedisClient();
 
-  server.listen(PORT, "0.0.0.0", () => {
-    console.log(`\n🚀 VedaAI Backend running on 0.0.0.0:${PORT}`);
-    console.log(`🔌 WebSocket server at /ws`);
-    console.log(`📋 API: /assignments\n`);
-  });
+    try {
+      await redis.connect();
+      console.log("✅ Redis connected");
+    } catch (err) {
+      console.error("⚠️ Redis failed, continuing without it:", err);
+    }
+
+    server.listen(PORT, "0.0.0.0", () => {
+      console.log(`🚀 Server running on ${PORT}`);
+    });
+
+  } catch (err) {
+    console.error("❌ Startup failed:", err);
+    process.exit(1);
+  }
 }
 
 start().catch((err) => {
