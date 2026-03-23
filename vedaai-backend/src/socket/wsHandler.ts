@@ -1,9 +1,27 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { IncomingMessage } from "http";
 import { WsEvent } from "../types";
+import { createRedisConnection } from "../config/redis";
 
 // Map of assignmentId → Set of connected clients
 const subscribers = new Map<string, Set<WebSocket>>();
+
+const REDIS_CHANNEL = "ws-notifications";
+const pubClient = createRedisConnection();
+const subClient = createRedisConnection();
+
+// Initialize Redis Subscriber
+subClient.subscribe(REDIS_CHANNEL).catch(err => console.error("❌ Redis sub error:", err));
+
+subClient.on("message", (channel, message) => {
+  if (channel !== REDIS_CHANNEL) return;
+  try {
+    const event: WsEvent = JSON.parse(message);
+    broadcastLocally(event.assignmentId, event);
+  } catch (err) {
+    console.error("❌ Failed to broadcast Redis message:", err);
+  }
+});
 
 export function setupWebSocket(wss: WebSocketServer): void {
   wss.on("connection", (ws: WebSocket, req: IncomingMessage) => {
@@ -34,10 +52,6 @@ export function setupWebSocket(wss: WebSocketServer): void {
         console.log(`🔌 WS client disconnected from assignment: ${assignmentId}`);
       });
 
-      ws.on("error", (err) => {
-        console.error(`❌ WS error for assignment ${assignmentId}:`, err);
-      });
-
       // Send initial ack
       safeSend(ws, { type: "assignment:queued", assignmentId });
     } catch (err) {
@@ -47,8 +61,8 @@ export function setupWebSocket(wss: WebSocketServer): void {
   });
 }
 
-// Emit an event to all clients watching a specific assignment
-export function emitToAssignment(assignmentId: string, event: WsEvent): void {
+// Internal function to only send to local clients in this process
+function broadcastLocally(assignmentId: string, event: WsEvent): void {
   const clients = subscribers.get(assignmentId);
   if (!clients || clients.size === 0) return;
 
@@ -60,8 +74,19 @@ export function emitToAssignment(assignmentId: string, event: WsEvent): void {
   }
 
   console.log(
-    `📡 WS emit [${event.type}] → assignment ${assignmentId} (${clients.size} client(s))`
+    `📡 [Local] WS emit [${event.type}] → ${assignmentId} (${clients.size} client(s))`
   );
+}
+
+// Public function: Publishes to Redis so ALL backend instances pick it up
+export function emitToAssignment(assignmentId: string, event: WsEvent): void {
+  const message = JSON.stringify(event);
+  pubClient.publish(REDIS_CHANNEL, message).catch(err => 
+    console.error(`❌ Redis publish error for ${assignmentId}:`, err)
+  );
+  
+  // Also broadcast to any clients connected to THIS instance immediately
+  broadcastLocally(assignmentId, event);
 }
 
 function safeSend(ws: WebSocket, data: unknown): void {
