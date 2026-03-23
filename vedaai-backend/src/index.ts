@@ -11,6 +11,7 @@ import { setupWebSocket } from "./socket/wsHandler";
 import assignmentRoutes from "./routes/assignments";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = parseInt(process.env.PORT || "8080");
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 
