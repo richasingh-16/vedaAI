@@ -39,6 +39,8 @@ export default function AssignmentsPage() {
   const handleDelete = async (id: string) => {
     try {
       await deleteAssignment(id);
+      // Update local state so card disappears immediately
+      setAssignments((current) => current.filter((a) => a.id !== id && a._id !== id));
       removeAssignment(id);
     } catch (err) {
       console.error("Delete failed:", err);

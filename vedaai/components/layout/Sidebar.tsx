@@ -11,23 +11,25 @@ import {
   Settings,
   Plus,
 } from "lucide-react";
+import { useAssignmentStore } from "@/store/useAssignmentStore";
 import clsx from "clsx";
-
-const navItems = [
-  { icon: Home, label: "Home", href: "/" },
-  { icon: Users, label: "My Groups", href: "/groups" },
-  { icon: FileText, label: "Assignments", href: "/assignments", badge: 3 },
-  { icon: Wand2, label: "AI Teacher's Toolkit", href: "/toolkit" },
-  { icon: Library, label: "My Library", href: "/library" },
-];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { assignments } = useAssignmentStore();
 
   const isActive = (href: string) => {
     if (href === "/assignments") return pathname.startsWith("/assignment") || pathname === "/create";
     return pathname === href;
   };
+
+  const navItems = [
+    { icon: Home, label: "Home", href: "/" },
+    { icon: Users, label: "My Groups", href: "/groups" },
+    { icon: FileText, label: "Assignments", href: "/assignments", badge: assignments.length > 0 ? assignments.length : undefined },
+    { icon: Wand2, label: "AI Teacher's Toolkit", href: "/toolkit" },
+    { icon: Library, label: "My Library", href: "/library" },
+  ];
 
   return (
     <div className="hidden md:flex flex-col py-[13px] pl-[13px] h-screen shrink-0 relative z-30 bg-transparent">

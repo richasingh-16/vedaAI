@@ -62,7 +62,7 @@ export default function Header() {
                 className="object-cover w-full h-full"
               />
             </div>
-            <span className="text-[14px] font-semibold text-gray-800 hidden md:block pr-1 ml-1">John Doe</span>
+            <span className="text-[14px] font-semibold text-gray-800 hidden md:block pr-1 ml-1">Admin</span>
             <ChevronDown size={16} className="text-gray-600 hidden md:block" />
           </div>
 

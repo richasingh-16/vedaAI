@@ -109,9 +109,11 @@ export const useAssignmentStore = create<AssignmentStore>((set, get) => ({
   
   setAssignments: (assignments) => set({ assignments }),
 
-  addAssignment: (assignment) =>
-    set((state) => ({ assignments: [assignment, ...state.assignments] })),
-
+  addAssignment: (a) => set((s) => {
+    // Avoid double-adding if fetch and WS arrive together
+    if (s.assignments.some((existing) => existing.id === a.id)) return s;
+    return { assignments: [a, ...s.assignments] };
+  }),
   updateAssignment: (id, updates) =>
     set((state) => ({
       assignments: state.assignments.map((a) => (a.id === id ? { ...a, ...updates } : a)),
