@@ -10,7 +10,8 @@ import EmptyState from "@/components/dashboard/EmptyState";
 import { fetchAssignments, deleteAssignment } from "@/lib/api";
 
 export default function AssignmentsPage() {
-  const { assignments, setAssignments, removeAssignment } = useAssignmentStore();
+  const { removeAssignment } = useAssignmentStore();
+  const [assignments, setAssignments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
@@ -27,7 +28,7 @@ export default function AssignmentsPage() {
         console.error("Fetch error:", err);
         setLoading(false);
       });
-  }, [setAssignments]);
+  }, []);
 
   const filtered = assignments.filter((a) =>
     a.title.toLowerCase().includes(search.toLowerCase()) ||
