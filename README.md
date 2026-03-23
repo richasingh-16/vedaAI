@@ -60,8 +60,6 @@ The output is a properly formatted exam paper with:
 
 ## Architecture
 
-![VedaAI Architecture](./vedaai_architecture_flow.jpg)
-
 ### Data Flow Overview
 
 ```

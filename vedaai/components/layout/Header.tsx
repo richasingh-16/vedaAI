@@ -8,6 +8,9 @@ function getBreadcrumb(pathname: string) {
   if (pathname.startsWith("/assignment/")) return [{ label: "Assignment", href: "/assignments" }, { label: "View Output" }];
   if (pathname === "/create") return [{ label: "Assignment", href: "/assignments" }, { label: "Create New" }];
   if (pathname === "/assignments") return [{ label: "Assignment" }];
+  if (pathname === "/groups") return [{ label: "My Groups" }];
+  if (pathname === "/toolkit") return [{ label: "Toolkit" }];
+  if (pathname === "/library") return [{ label: "Library" }];
   return [{ label: "Home" }];
 }
 
