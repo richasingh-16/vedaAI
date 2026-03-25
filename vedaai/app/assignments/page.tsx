@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search, Filter, Plus, Loader2, ArrowLeft } from "lucide-react";
+import { Search, Filter, Plus, Loader2 } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import { useAssignmentStore } from "@/store/useAssignmentStore";
@@ -10,26 +10,21 @@ import EmptyState from "@/components/dashboard/EmptyState";
 import { fetchAssignments, deleteAssignment } from "@/lib/api";
 
 export default function AssignmentsPage() {
-  const { removeAssignment } = useAssignmentStore();
-  const [assignments, setAssignments] = useState<any[]>([]);
+  const { assignments, setAssignments, removeAssignment } = useAssignmentStore();
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetch("https://vedaai-backend-zrku.onrender.com/assignments")
-      .then((res) => res.json())
+    fetchAssignments()
       .then((data) => {
-        if (data.success) {
-          console.log("Fetched assignments:", data.data);
-          setAssignments(data.data);
-        }
+        setAssignments(data);
         setLoading(false);
       })
       .catch((err) => {
         console.error("Fetch error:", err);
         setLoading(false);
       });
-  }, []);
+  }, [setAssignments]);
 
   const filtered = assignments.filter((a) =>
     a.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -39,8 +34,6 @@ export default function AssignmentsPage() {
   const handleDelete = async (id: string) => {
     try {
       await deleteAssignment(id);
-      // Update local state so card disappears immediately
-      setAssignments((current) => current.filter((a) => a.id !== id && a._id !== id));
       removeAssignment(id);
     } catch (err) {
       console.error("Delete failed:", err);

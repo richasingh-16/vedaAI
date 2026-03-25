@@ -524,4 +524,3 @@ When running in production (especially on Render), we use a **Multi-Process Arch
 ---
 
 Built with Next.js, Express, BullMQ, MongoDB, Redis, Gemini, and Groq. 🚀
-Modified by Antigravity AI — March 2026.
